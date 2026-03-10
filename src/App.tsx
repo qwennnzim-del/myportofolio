@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
-import { Github, Linkedin, Mail, ArrowRight, ExternalLink, Code2, Layout, Smartphone, Instagram, MessageCircle, Terminal, User, Target, Zap, Heart, Rocket, Globe, Menu, X, Gamepad2 } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowRight, ExternalLink, Code2, Layout, Smartphone, Instagram, MessageCircle, Terminal, User, Target, Zap, Heart, Rocket, Globe, Menu, X, Gamepad2, Download, Send, Loader2, CheckCircle } from 'lucide-react';
 import SOSGame from './components/SOSGame';
 import ProjectModal from './components/ProjectModal';
 import { playClickSound, playMenuOpenSound, playMenuCloseSound } from './utils/audio';
@@ -91,6 +91,12 @@ export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isGameOpen, setIsGameOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [activeFilter, setActiveFilter] = useState('Semua');
+  
+  // Contact Form State
+  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -106,6 +112,7 @@ export default function App() {
   const projects = [
     {
       title: "Sistem Visi AI",
+      category: "AI/ML",
       description: "Deteksi dan klasifikasi objek secara real-time menggunakan model PyTorch kustom.",
       longDescription: "Proyek ini berfokus pada pengembangan model computer vision yang sangat efisien untuk mendeteksi objek secara real-time. Menggunakan arsitektur YOLOv8 yang dioptimalkan dengan PyTorch, sistem ini mampu memproses video dengan kecepatan 60 FPS pada perangkat keras standar. Sangat cocok untuk aplikasi pengawasan keamanan dan analitik ritel.",
       tags: ["Python", "PyTorch", "OpenCV", "YOLOv8"],
@@ -115,6 +122,7 @@ export default function App() {
     },
     {
       title: "Chatbot NLP",
+      category: "AI/ML",
       description: "Agen percakapan cerdas yang didukung oleh Large Language Models (LLM).",
       longDescription: "Membangun asisten virtual cerdas yang tidak hanya menjawab pertanyaan, tetapi juga memahami konteks percakapan sebelumnya. Dibangun menggunakan LangChain untuk orkestrasi LLM dan FastAPI untuk backend yang sangat cepat. Sistem ini juga terintegrasi dengan database vektor (Pinecone) untuk Retrieval-Augmented Generation (RAG).",
       tags: ["LLM", "LangChain", "FastAPI", "Pinecone"],
@@ -123,6 +131,7 @@ export default function App() {
     },
     {
       title: "Analitik Prediktif",
+      category: "Data Science",
       description: "Model peramalan deret waktu untuk tren pasar keuangan.",
       longDescription: "Aplikasi web full-stack yang menampilkan dasbor interaktif untuk memprediksi tren pasar saham. Menggunakan model LSTM (Long Short-Term Memory) yang dilatih dengan TensorFlow untuk menganalisis data historis dan memberikan prediksi harga di masa depan dengan tingkat akurasi yang kompetitif.",
       tags: ["TensorFlow", "Pandas", "Scikit-Learn", "React"],
@@ -130,6 +139,25 @@ export default function App() {
       liveUrl: "https://example.com"
     }
   ];
+
+  const categories = ["Semua", "AI/ML", "Web Dev", "Data Science"];
+  const filteredProjects = activeFilter === 'Semua' ? projects : projects.filter(p => p.category === activeFilter);
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    playClickSound();
+    setIsSubmitting(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setToastMessage('Pesan berhasil dikirim! Saya akan segera membalasnya.');
+      setContactForm({ name: '', email: '', message: '' });
+      
+      // Hide toast after 3 seconds
+      setTimeout(() => setToastMessage(''), 3000);
+    }, 1500);
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-purple-500/30 overflow-hidden relative">
@@ -244,9 +272,9 @@ export default function App() {
               <div className="mt-auto pt-8 border-t border-white/10">
                 <p className="text-sm text-slate-500 mb-4">Temukan di</p>
                 <div className="flex gap-4">
-                  <a href="#" className="text-slate-400 hover:text-white transition-colors"><Instagram className="w-5 h-5" /></a>
-                  <a href="#" className="text-slate-400 hover:text-white transition-colors"><Linkedin className="w-5 h-5" /></a>
-                  <a href="#" className="text-slate-400 hover:text-white transition-colors"><Github className="w-5 h-5" /></a>
+                  <a href="https://www.instagram.com/yunzzhiiii?igsh=MXczZXI3eW1nbHdmMQ==" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors"><Instagram className="w-5 h-5" /></a>
+                  <a href="https://www.linkedin.com/in/m-fariz-alfauzi-19b2833b1?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors"><Linkedin className="w-5 h-5" /></a>
+                  <a href="https://github.com/qwennnzim-del" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors"><Github className="w-5 h-5" /></a>
                 </div>
               </div>
             </motion.div>
@@ -298,12 +326,20 @@ export default function App() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <button 
+              <a 
+                href="#projects"
                 onClick={() => playClickSound()}
                 className="px-8 py-4 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.4)] transition-all flex items-center gap-2"
               >
                 Lihat Karya <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
+              <a 
+                href="#" 
+                onClick={(e) => { e.preventDefault(); playClickSound(); setToastMessage('CV sedang diunduh...'); setTimeout(() => setToastMessage(''), 3000); }}
+                className="px-8 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white font-semibold transition-all border border-white/10 flex items-center gap-2"
+              >
+                <Download className="w-5 h-5" /> Unduh CV
+              </a>
             </div>
           </div>
 
@@ -350,13 +386,13 @@ export default function App() {
                   <h2 className="text-2xl font-bold text-white mb-1">M Fariz Alfauzi</h2>
                   <p className="text-purple-400 font-medium mb-4 text-sm uppercase tracking-wider">AI Engineer</p>
                   <div className="flex gap-3">
-                    <a href="#" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-pink-500 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
+                    <a href="https://www.instagram.com/yunzzhiiii?igsh=MXczZXI3eW1nbHdmMQ==" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-pink-500 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
                       <Instagram className="w-4 h-4" />
                     </a>
-                    <a href="#" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-green-500 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
-                      <MessageCircle className="w-4 h-4" />
+                    <a href="https://github.com/qwennnzim-del" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-slate-700 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
+                      <Github className="w-4 h-4" />
                     </a>
-                    <a href="#" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-blue-500 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
+                    <a href="https://www.linkedin.com/in/m-fariz-alfauzi-19b2833b1?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-blue-500 hover:text-white hover:scale-110 transition-all text-slate-300 shadow-lg">
                       <Linkedin className="w-4 h-4" />
                     </a>
                   </div>
@@ -540,21 +576,42 @@ export default function App() {
           transition={{ duration: 0.6 }}
           className="mb-32"
         >
-          <h2 className="text-2xl font-semibold mb-10 flex items-center gap-3">
-            <span className="w-8 h-[1px] bg-blue-500/50" />
-            Proyek Pilihan
-          </h2>
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+            <h2 className="text-2xl font-semibold flex items-center gap-3">
+              <span className="w-8 h-[1px] bg-blue-500/50" />
+              Proyek Pilihan
+            </h2>
+            
+            <div className="flex flex-wrap gap-2">
+              {categories.map(cat => (
+                <button 
+                  key={cat} 
+                  onClick={() => { playClickSound(); setActiveFilter(cat); }}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    activeFilter === cat 
+                      ? 'bg-purple-500 text-white shadow-[0_0_20px_-5px_rgba(168,85,247,0.5)]' 
+                      : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white border border-white/5'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                onClick={() => { playClickSound(); setSelectedProject(project); }}
-                className="group relative p-6 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition-all duration-300 hover:-translate-y-2 flex flex-col h-full cursor-pointer"
-              >
+            <AnimatePresence mode="popLayout">
+              {filteredProjects.map((project, index) => (
+                <motion.div
+                  key={project.title}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.4 }}
+                  onClick={() => { playClickSound(); setSelectedProject(project); }}
+                  className="group relative p-6 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition-all duration-300 hover:-translate-y-2 flex flex-col h-full cursor-pointer"
+                >
                 <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mb-6 border border-white/5 group-hover:scale-110 transition-transform duration-300">
                   {project.icon}
                 </div>
@@ -574,6 +631,7 @@ export default function App() {
                 </div>
               </motion.div>
             ))}
+            </AnimatePresence>
           </div>
         </motion.section>
 
@@ -584,20 +642,55 @@ export default function App() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           id="contact"
-          className="relative rounded-[2.5rem] p-10 md:p-16 overflow-hidden text-center"
+          className="relative rounded-[2.5rem] p-8 md:p-16 overflow-hidden text-center"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-xl border border-white/10" />
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 backdrop-blur-xl border border-white/10" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h2 className="text-3xl md:text-5xl font-bold mb-6">Mari ciptakan sesuatu yang luar biasa bersama.</h2>
             <p className="text-slate-300 mb-10 text-lg">
               Saat ini terbuka untuk peluang baru dan proyek lepas. Jika ada pertanyaan atau sekadar ingin menyapa, jangan ragu untuk menghubungi!
             </p>
-            <button 
-              onClick={() => playClickSound()}
-              className="px-10 py-4 rounded-full bg-white text-slate-950 font-semibold hover:scale-105 transition-transform shadow-[0_0_40px_-10px_rgba(255,255,255,0.5)]"
-            >
-              Sapa Sekarang
-            </button>
+            
+            <form onSubmit={handleContactSubmit} className="max-w-md mx-auto space-y-4 text-left">
+              <div>
+                <input 
+                  type="text" 
+                  placeholder="Nama Anda" 
+                  required 
+                  value={contactForm.name}
+                  onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
+                  className="w-full px-5 py-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:bg-white/10 transition-all" 
+                />
+              </div>
+              <div>
+                <input 
+                  type="email" 
+                  placeholder="Email Anda" 
+                  required 
+                  value={contactForm.email}
+                  onChange={(e) => setContactForm({...contactForm, email: e.target.value})}
+                  className="w-full px-5 py-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:bg-white/10 transition-all" 
+                />
+              </div>
+              <div>
+                <textarea 
+                  placeholder="Pesan Anda" 
+                  required 
+                  rows={4} 
+                  value={contactForm.message}
+                  onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
+                  className="w-full px-5 py-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:bg-white/10 transition-all resize-none" 
+                />
+              </div>
+              <button 
+                type="submit" 
+                disabled={isSubmitting}
+                className="w-full px-8 py-4 rounded-xl bg-white text-slate-950 font-bold hover:bg-slate-200 transition-colors flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                {isSubmitting ? 'Mengirim...' : 'Kirim Pesan'}
+              </button>
+            </form>
           </div>
         </motion.section>
 
@@ -611,6 +704,21 @@ export default function App() {
       <AnimatePresence>
         {isGameOpen && <SOSGame onClose={() => setIsGameOpen(false)} />}
         {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
+      </AnimatePresence>
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            className="fixed bottom-6 right-6 z-[200] flex items-center gap-3 px-6 py-4 rounded-2xl bg-slate-800 border border-white/10 shadow-2xl text-white font-medium"
+          >
+            <CheckCircle className="w-5 h-5 text-green-400" />
+            {toastMessage}
+          </motion.div>
+        )}
       </AnimatePresence>
     </div>
   );
