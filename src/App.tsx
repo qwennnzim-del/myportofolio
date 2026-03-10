@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Github, Linkedin, Mail, ArrowRight, ExternalLink, Code2, Layout, Smartphone, Instagram, MessageCircle, Terminal, User, Target, Zap, Heart, Rocket, Globe, Menu, X, Gamepad2 } from 'lucide-react';
 import SOSGame from './components/SOSGame';
+import ProjectModal from './components/ProjectModal';
 import { playClickSound, playMenuOpenSound, playMenuCloseSound } from './utils/audio';
 
 const codeSnippet = `import torch
@@ -89,6 +90,14 @@ function TerminalWindow() {
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isGameOpen, setIsGameOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<any>(null);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
 
   const skills = [
     "Python", "TensorFlow", "PyTorch", "React", "TypeScript", "Machine Learning", "NLP", "Computer Vision"
@@ -98,30 +107,55 @@ export default function App() {
     {
       title: "Sistem Visi AI",
       description: "Deteksi dan klasifikasi objek secara real-time menggunakan model PyTorch kustom.",
-      tags: ["Python", "PyTorch", "OpenCV"],
-      icon: <Layout className="w-6 h-6 text-purple-400" />
+      longDescription: "Proyek ini berfokus pada pengembangan model computer vision yang sangat efisien untuk mendeteksi objek secara real-time. Menggunakan arsitektur YOLOv8 yang dioptimalkan dengan PyTorch, sistem ini mampu memproses video dengan kecepatan 60 FPS pada perangkat keras standar. Sangat cocok untuk aplikasi pengawasan keamanan dan analitik ritel.",
+      tags: ["Python", "PyTorch", "OpenCV", "YOLOv8"],
+      icon: <Layout className="w-6 h-6 text-purple-400" />,
+      githubUrl: "https://github.com",
+      liveUrl: "https://example.com"
     },
     {
       title: "Chatbot NLP",
       description: "Agen percakapan cerdas yang didukung oleh Large Language Models (LLM).",
-      tags: ["LLM", "LangChain", "FastAPI"],
-      icon: <Code2 className="w-6 h-6 text-blue-400" />
+      longDescription: "Membangun asisten virtual cerdas yang tidak hanya menjawab pertanyaan, tetapi juga memahami konteks percakapan sebelumnya. Dibangun menggunakan LangChain untuk orkestrasi LLM dan FastAPI untuk backend yang sangat cepat. Sistem ini juga terintegrasi dengan database vektor (Pinecone) untuk Retrieval-Augmented Generation (RAG).",
+      tags: ["LLM", "LangChain", "FastAPI", "Pinecone"],
+      icon: <Code2 className="w-6 h-6 text-blue-400" />,
+      githubUrl: "https://github.com"
     },
     {
       title: "Analitik Prediktif",
       description: "Model peramalan deret waktu untuk tren pasar keuangan.",
-      tags: ["TensorFlow", "Pandas", "Scikit-Learn"],
-      icon: <Smartphone className="w-6 h-6 text-pink-400" />
+      longDescription: "Aplikasi web full-stack yang menampilkan dasbor interaktif untuk memprediksi tren pasar saham. Menggunakan model LSTM (Long Short-Term Memory) yang dilatih dengan TensorFlow untuk menganalisis data historis dan memberikan prediksi harga di masa depan dengan tingkat akurasi yang kompetitif.",
+      tags: ["TensorFlow", "Pandas", "Scikit-Learn", "React"],
+      icon: <Smartphone className="w-6 h-6 text-pink-400" />,
+      liveUrl: "https://example.com"
     }
   ];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-purple-500/30 overflow-hidden relative">
-      {/* Background Gradients */}
+      {/* Scroll Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 via-blue-500 to-pink-500 origin-left z-[100]"
+        style={{ scaleX }}
+      />
+
+      {/* Background Gradients (Animated) */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/20 blur-[120px]" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-600/20 blur-[120px]" />
-        <div className="absolute top-[40%] left-[60%] w-[30vw] h-[30vw] rounded-full bg-pink-600/20 blur-[100px]" />
+        <motion.div 
+          animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.3, 0.2], x: [0, 30, 0], y: [0, -30, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/20 blur-[120px]" 
+        />
+        <motion.div 
+          animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2], x: [0, -40, 0], y: [0, 40, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          className="absolute bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-600/20 blur-[120px]" 
+        />
+        <motion.div 
+          animate={{ scale: [1, 1.15, 1], opacity: [0.2, 0.35, 0.2], x: [0, 20, 0], y: [0, 20, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute top-[40%] left-[60%] w-[30vw] h-[30vw] rounded-full bg-pink-600/20 blur-[100px]" 
+        />
       </div>
 
       {/* Sticky Navigation Pill */}
@@ -518,7 +552,8 @@ export default function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative p-6 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition-all duration-300 hover:-translate-y-2 flex flex-col h-full"
+                onClick={() => { playClickSound(); setSelectedProject(project); }}
+                className="group relative p-6 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition-all duration-300 hover:-translate-y-2 flex flex-col h-full cursor-pointer"
               >
                 <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mb-6 border border-white/5 group-hover:scale-110 transition-transform duration-300">
                   {project.icon}
@@ -534,9 +569,9 @@ export default function App() {
                     </span>
                   ))}
                 </div>
-                <a href="#" className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-full bg-white/10 hover:bg-white/20">
+                <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-full bg-white/10 hover:bg-white/20">
                   <ExternalLink className="w-4 h-4 text-white" />
-                </a>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -572,9 +607,10 @@ export default function App() {
         </footer>
       </div>
 
-      {/* Game Modal */}
+      {/* Modals */}
       <AnimatePresence>
         {isGameOpen && <SOSGame onClose={() => setIsGameOpen(false)} />}
+        {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
       </AnimatePresence>
     </div>
   );
